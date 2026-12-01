@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from datetime import datetime
 import plotly.express as px
 
+
 st.set_page_config(page_title="ResiNet-IDAM", layout="wide")
 st.markdown("""
 <style>
@@ -131,6 +132,16 @@ d=st.session_state.network
 if page=="Zero-Day Intrusion Detection":
     st.title(page);st.caption("Network dataset analysis, attack breakdown and model evaluation.")
     up=st.file_uploader("Upload a network traffic CSV",type=["csv"],key="network_file")
+    if not d and os.path.exists("data/demo_network.csv"):
+        try:
+            with st.spinner("Loading network dataset..."):
+                with open("data/demo_network.csv", "rb") as f:
+                    d = parse_network(io.BytesIO(f.read()), "demo_network.csv")
+            st.session_state.network = d
+            st.session_state.network_name = "demo_network.csv"
+            st.success("Network dataset loaded automatically.")
+        except Exception as e:
+            st.error(f"Dataset loading failed: {e}")
     if up:
         key=hashlib.md5(up.getvalue()[:500000]+str(up.size).encode()).hexdigest()
         if st.session_state.get("upload_key")!=key:
