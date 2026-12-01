@@ -4,7 +4,8 @@ from collections import Counter, defaultdict
 from datetime import datetime
 import plotly.express as px
 
-
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = os.path.join(BASE_DIR, "data", "demo_network.csv")
 st.set_page_config(page_title="ResiNet-IDAM", layout="wide")
 st.markdown("""
 <style>
