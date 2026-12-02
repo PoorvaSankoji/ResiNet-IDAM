@@ -99,10 +99,29 @@ def summary_rows(d):
         out.append({"Traffic category":name,"Original CSV label":raw,"Records":n,"Share (%)":round(n*100/max(d["total"],1),2),"Meaning":meaning})
     return out
 def audit_data():
-    up=st.file_uploader("Upload or replace access audit CSV (optional)",type=["csv"],key="audit_file")
+    if "audit" not in st.session_state:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "zero_trust_audit_report.csv")
+        if os.path.exists(path):
+            try:
+                with open(path, "rb") as f:
+                    h, r = parse_audit(f.read())
+                st.session_state["audit"] = (h, r, "zero_trust_audit_report.csv")
+            except Exception as e:
+                st.error(f"Could not load audit CSV: {e}")
+
+    up = st.file_uploader(
+        "Upload or replace access audit CSV (optional)",
+        type=["csv"],
+        key="audit_file"
+    )
+
     if up:
-        try:st.session_state["audit"]=(parse_audit(up.getvalue())[0],parse_audit(up.getvalue())[1],up.name)
-        except Exception as e:st.error(f"Could not read audit CSV: {e}")
+        try:
+            h, r = parse_audit(up.getvalue())
+            st.session_state["audit"] = (h, r, up.name)
+        except Exception as e:
+            st.error(f"Could not read audit CSV: {e}")
+
     return st.session_state.get("audit")
 
 with st.sidebar:
